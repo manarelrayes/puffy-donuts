@@ -933,6 +933,14 @@ function observeReveals() {
     entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
   }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
   els.forEach(el => io.observe(el));
+  revealSweep();
+}
+function revealSweep() {
+  const vh = innerHeight || 0;
+  $$('.mask:not(.in), .reveal:not(.in), [class*="scene-"]:not(.in)').forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.top < vh * .94 && r.bottom > 0) el.classList.add('in');
+  });
 }
 function afterRender() {
   observeReveals();
@@ -1507,7 +1515,7 @@ function bindScroll() {
   heroArt = $('#heroArt'); pinImg = $('.pin-inner img'); overEl = $('.over');
   onScroll();
 }
-addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); revealSweep(); }); } }, { passive: true });
 addEventListener('resize', () => { if (stage) stage.resize(); onScroll(); }, { passive: true });
 
 /* ============ المشهد ثلاثي الأبعاد ============ */
@@ -1741,7 +1749,7 @@ function initPre() {
     return;
   }
   const num = $('#preNum'), bar = $('#preBar');
-  const DUR = 2050, HARD = 2500, t0 = performance.now();
+  const DUR = 1500, HARD = 1900, t0 = performance.now();
   let fired = false;
   function end() { if (fired) return; fired = true; finishPre(); }
   function tick(t) {
