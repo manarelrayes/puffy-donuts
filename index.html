@@ -1523,6 +1523,8 @@ async function load3D() {
       const T = await import(url);
       stage = buildStage(T);
       threeState = 1;
+      mount3D();
+      const hh = $('#hero'); if (hh) hh.classList.remove('nogl');
       return;
     } catch (e) { console.warn('[Puffy] 3D load failed', url, e); }
   }
@@ -1739,19 +1741,20 @@ function initPre() {
     return;
   }
   const num = $('#preNum'), bar = $('#preBar');
-  let p = 0, t0 = performance.now(), fired = false;
+  const DUR = 2050, HARD = 2500, t0 = performance.now();
+  let fired = false;
+  function end() { if (fired) return; fired = true; finishPre(); }
   function tick(t) {
-    const ready = document.readyState === 'complete' && threeState !== 0;
-    const target = ready ? 100 : Math.min(92, (t - t0) / 13);
-    p += (target - p) * .11;
-    if (target === 100 && p > 99.2) p = 100;
+    const k = Math.min(1, (t - t0) / DUR);
+    const p = 100 * (1 - Math.pow(1 - k, 2.1));
     if (num) num.textContent = Math.round(p);
     if (bar) bar.style.width = p.toFixed(1) + '%';
-    if (p >= 100) { if (!fired) { fired = true; setTimeout(finishPre, 260); } return; }
+    if (k >= 1) { end(); return; }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
-  setTimeout(() => { if (threeState === 0) { threeState = -1; pre.classList.add('nogl'); } }, 9000);
+  setTimeout(end, HARD);
+  setTimeout(() => { if (threeState === 0) { threeState = -1; pre.classList.add('nogl'); } }, 12000);
 }
 
 /* ============ تشغيل ============ */
