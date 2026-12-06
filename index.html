@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Puffy Donuts | دوناتس محشية بالحب</title>
 <meta name="description" content="Puffy Donuts — دوناتس محشية بالحب، مخبوزة مخصوص ليكي. اطلبي أونلاين والدفع كاش عند الاستلام.">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#170D0A">
 <meta property="og:title" content="Puffy Donuts">
 <meta property="og:description" content="دوناتس محشية بالحب، مخبوزة مخصوص ليكي. كاش عند الاستلام.">
@@ -272,17 +273,18 @@ section.block{padding-block:var(--step);position:relative}
 
 /* ---------- gallery rail ---------- */
 .rail-wrap{position:relative}
-.rail{display:flex;gap:clamp(10px,2vw,16px);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px var(--gut) 10px;margin-inline:calc(var(--gut)*-1);cursor:grab;touch-action:pan-y pinch-zoom}
-.rail::-webkit-scrollbar{display:none}
-.rail.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.rail{position:relative;overflow:hidden;cursor:grab;touch-action:pan-y;padding:6px 0 10px;margin-inline:calc(var(--gut)*-1);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.rail.drag{cursor:grabbing}
 .rail.drag a{pointer-events:none}
-.rail a{position:relative;flex:0 0 74%;scroll-snap-align:center;border-radius:var(--r-lg);overflow:hidden;display:block;background:var(--sand);aspect-ratio:4/5;box-shadow:var(--shadow-sm)}
+.rail-track{position:relative;display:flex;gap:clamp(10px,2vw,16px);width:100%;padding-inline:var(--gut);will-change:transform;backface-visibility:hidden}
+.rail a{position:relative;flex:0 0 auto;width:74%;border-radius:var(--r-lg);overflow:hidden;display:block;background:var(--sand);aspect-ratio:4/5;box-shadow:var(--shadow-sm);transform-origin:50% 50%;will-change:transform}
 .rail a::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,252,247,.28);pointer-events:none}
 .rail img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease-out);pointer-events:none;-webkit-user-drag:none}
 .rail a:hover img{transform:scale(1.05)}
 .rail-bar{height:2px;background:var(--line-2);border-radius:2px;margin:16px auto 0;max-width:220px;overflow:hidden}
 .rail-bar i{display:block;height:100%;width:22%;background:var(--rose);border-radius:2px;transition:transform .2s linear}
-.rail-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mocha-2);font-size:.8rem;font-weight:600;margin-top:12px}
+.rail-hint{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mocha-2);font-size:.8rem;font-weight:600;margin-top:12px;overflow:hidden;transition:opacity .45s var(--ease),transform .45s var(--ease),max-height .45s var(--ease),margin-top .45s var(--ease)}
+.rail-hint.hide{opacity:0;transform:translateY(-8px);max-height:0;margin-top:0;pointer-events:none}
 .rail-hint svg{width:15px;height:15px}
 
 /* ---------- steps ---------- */
@@ -311,6 +313,7 @@ section.block{padding-block:var(--step);position:relative}
 .footer a{transition:color .25s}
 .footer a:hover{color:var(--lemon)}
 .foot-logo{width:88px;border-radius:16px;box-shadow:0 18px 40px -22px rgba(0,0,0,.9);margin-bottom:14px}
+.preview-note{margin:10px auto 0;text-align:center;font-size:.72rem;line-height:1.85;color:rgba(250,244,236,.4);position:relative;z-index:2;max-width:36ch;letter-spacing:.01em}
 .copy{border-top:1px solid rgba(250,244,236,.14);margin-top:clamp(28px,4vw,40px);padding-top:18px;text-align:center;font-size:.78rem;color:rgba(250,244,236,.5);position:relative;z-index:2}
 
 /* ---------- fab / toast ---------- */
@@ -467,8 +470,7 @@ body[data-route="product"] .fab,body[data-route="checkout"] .fab,body[data-route
 
 /* ---------- responsive ---------- */
 @media (min-width:900px){
-  .rail a{flex:0 0 calc((100% - 2*var(--gut) - 2*16px)/3);scroll-snap-align:start}
-  .rail{padding-inline:var(--gut)}
+  .rail a{width:calc((100% - 2*var(--gut) - 2*16px)/3)}
   .rail-bar{max-width:280px}
 }
 @media (max-width:900px){
@@ -658,6 +660,7 @@ body[data-route="product"] .fab,body[data-route="checkout"] .fab,body[data-route
       </div>
     </div>
     <div class="copy">© <span id="yr"></span> Puffy Donuts. كل الحقوق محفوظة.</div>
+    <p class="preview-note">صفحة عرض تصميم — الصور توضيحية، والطلب هنا للعرض فقط.</p>
   </div>
 </footer>
 
@@ -1037,7 +1040,7 @@ function renderHome() {
   <section class="over" id="work"><div class="container">
     <div class="sec-head"><span class="eyebrow">Gallery</span><h2>من مطبخ بوفي</h2><p>اسحبي الصور وشوفي الشكل قبل ما تطلبي</p><div class="bar"></div></div>
     <div class="rail-wrap">
-      <div class="rail" id="galRail">${gal}</div>
+      <div class="rail" id="galRail"><div class="rail-track" id="galTrack">${gal}</div></div>
       <div class="rail-bar" aria-hidden="true"><i id="railBar"></i></div>
       <p class="rail-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg> اسحبي يمين وشمال</p>
     </div>
@@ -1422,60 +1425,141 @@ function initCounters() {
   const o = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { o.unobserve(en.target); countUp(en.target); } }), { threshold: .5 });
   els.forEach(e => { e.textContent = '٠'; o.observe(e); });
 }
-/* gallery rail: mouse drag + momentum, native touch scroll */
-let railConv = 1;
+/* gallery rail: real swipe carousel
+   The track is moved with translate3d in PHYSICAL pixels, so RTL needs no sign hack:
+   the content follows the finger 1:1 in both directions, and the landing card is
+   chosen from geometry (nearest card to the rail centre), never from a direction flag. */
 function initRail() {
   const rail = $('#galRail');
-  if (!rail) return;
+  if (!rail || rail.dataset.railInit) return;
+  const track = $('#galTrack');
+  if (!track) return;
+  rail.dataset.railInit = '1';
   const bar = $('#railBar');
-  let down = false, sx = 0, sl = 0, moved = 0, lastX = 0, lastT = 0, v = 0, raf = 0;
-  const conv = (() => { const s = rail.scrollLeft; rail.scrollLeft = -1; const n = rail.scrollLeft; rail.scrollLeft = s; return n < 0 ? 1 : -1; })();
-  railConv = conv;
-  const upd = () => {
-    if (!bar) return;
-    const max = rail.scrollWidth - rail.clientWidth;
-    const p = max > 0 ? Math.abs(rail.scrollLeft) / max : 0;
-    bar.style.width = (25 + 75 * p).toFixed(1) + '%';
-  };
-  rail.addEventListener('scroll', upd, { passive: true });
-  upd();
+  const hint = document.querySelector('.rail-hint');
+  const cards = $$('a', track);
+  if (!cards.length) return;
+
+  let x = 0, tMin = 0, tMax = 0, railW = 0, anim = 0;
+  let dragging = false, axis = 0, startX = 0, startY = 0, baseX = 0, lastX = 0, lastT = 0, vx = 0, moved = 0;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ease = t => 1 - Math.pow(1 - t, 3);
+
+  function measure() {
+    railW = rail.clientWidth || 1;
+    let minL = Infinity, maxR = -Infinity;
+    cards.forEach(c => {
+      minL = Math.min(minL, c.offsetLeft);
+      maxR = Math.max(maxR, c.offsetLeft + c.offsetWidth);
+    });
+    tMin = railW - maxR;          /* content right edge flush with rail right */
+    tMax = -minL;                 /* content left edge flush with rail left */
+    if (tMax < tMin) { const m = (tMin + tMax) / 2; tMin = tMax = m; }
+  }
+  function posOf(i) {
+    const c = cards[i];
+    return clamp(railW / 2 - (c.offsetLeft + c.offsetWidth / 2), tMin, tMax);
+  }
+  function nearest(v) {
+    let bi = 0, bd = Infinity;
+    cards.forEach((c, i) => { const d = Math.abs(posOf(i) - v); if (d < bd) { bd = d; bi = i; } });
+    return bi;
+  }
+  function paint() {
+    track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)';
+    if (!RM) {
+      const half = railW / 2;
+      cards.forEach(c => {
+        const nd = Math.min(1, Math.abs((c.offsetLeft + c.offsetWidth / 2 + x) - half) / railW);
+        const s = 1 - nd * 0.085;
+        c.style.transform = 'translate3d(0,' + (nd * 14).toFixed(1) + 'px,0) scale(' + s.toFixed(3) + ')';
+        c.style.opacity = (1 - nd * 0.3).toFixed(3);
+      });
+    }
+    if (bar) {
+      const span = (tMax - tMin) || 1;
+      const p = clamp((x - tMin) / span, 0, 1);
+      bar.style.width = (25 + 75 * p).toFixed(1) + '%';
+    }
+  }
+  function animateTo(to) {
+    cancelAnimationFrame(anim);
+    const from = x, dist = to - from;
+    if (RM || Math.abs(dist) < 0.6) { x = to; paint(); return; }
+    const dur = clamp(280 + Math.abs(dist) * 0.5, 280, 680);
+    const t0 = performance.now();
+    const step = now => {
+      const k = clamp((now - t0) / dur, 0, 1);
+      x = from + dist * ease(k);
+      paint();
+      if (k < 1) anim = requestAnimationFrame(step); else { x = to; paint(); }
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function snapTo(i) { animateTo(posOf(clamp(i, 0, cards.length - 1))); }
+  function hideHint() { if (hint) hint.classList.add('hide'); }
+
   rail.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch') return;
-    down = true; sx = e.clientX; sl = rail.scrollLeft; moved = 0; v = 0;
+    if (e.button > 0) return;
+    cancelAnimationFrame(anim);
+    dragging = true; axis = 0; moved = 0; vx = 0;
+    startX = e.clientX; startY = e.clientY; baseX = x;
     lastX = e.clientX; lastT = performance.now();
-    rail.classList.add('drag'); cancelAnimationFrame(raf);
-  });
+    rail.classList.add('drag');
+    try { rail.setPointerCapture(e.pointerId); } catch (err) {}
+  }, { passive: true });
+
   rail.addEventListener('pointermove', e => {
-    if (!down) return;
-    const dx = e.clientX - sx;
+    if (!dragging) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (!axis) {
+      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      /* horizontal intent only: a mostly-vertical gesture leaves the page to scroll */
+      axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 1 : -1;
+      if (axis < 0) { endDrag(false); return; }
+    }
     moved = Math.max(moved, Math.abs(dx));
-    rail.scrollLeft = sl + dx * conv;
     const now = performance.now(), dt = now - lastT;
-    if (dt > 0) { v = (e.clientX - lastX) / dt; lastX = e.clientX; lastT = now; }
+    if (dt > 0) { vx = (e.clientX - lastX) / dt; lastX = e.clientX; lastT = now; }
+    const slack = railW * 0.06;
+    x = clamp(baseX + dx, tMin - slack, tMax + slack);   /* rubber band past the ends */
+    if (moved > 8) hideHint();
+    paint();
+  }, { passive: true });
+
+  function endDrag(fling) {
+    if (!dragging) return;
+    dragging = false;
+    rail.classList.remove('drag');
+    if (performance.now() - lastT > 100) vx = 0;
+    const projected = clamp(x + vx * 260, tMin, tMax);   /* momentum carries the flick */
+    animateTo(posOf(nearest(projected)));
+  }
+  rail.addEventListener('pointerup', () => endDrag(true));
+  rail.addEventListener('pointercancel', () => endDrag(false));
+  rail.addEventListener('pointerleave', e => { if (dragging && e.pointerType !== 'touch') endDrag(false); });
+  rail.addEventListener('click', e => { if (moved > 8) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+  rail.addEventListener('dragstart', e => e.preventDefault());
+
+  rail.setAttribute('tabindex', '0');
+  rail.setAttribute('role', 'region');
+  rail.setAttribute('aria-label', 'معرض الصور، استخدمي الأسهم أو اسحبي');
+  rail.addEventListener('keydown', e => {
+    const i = nearest(x);
+    if (e.key === 'ArrowLeft') { snapTo(i + 1); hideHint(); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { snapTo(i - 1); hideHint(); e.preventDefault(); }
   });
-  const snap = () => {
-    const items = $$('a', rail); if (!items.length) return;
-    const rr = rail.getBoundingClientRect(), mid = rr.left + rr.width / 2;
-    let best = null, bd = 1e9;
-    items.forEach(it => { const r = it.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = r; } });
-    if (!best) return;
-    const delta = (best.left + best.width / 2) - mid;
-    rail.scrollBy({ left: delta * conv, behavior: RM ? 'auto' : 'smooth' });
-  };
-  const inertia = () => {
-    v *= .94; rail.scrollLeft -= v * 16 * conv;
-    if (Math.abs(v) > .03) raf = requestAnimationFrame(inertia); else snap();
-  };
-  const end = () => {
-    if (!down) return;
-    down = false; rail.classList.remove('drag');
-    if (Math.abs(v) > .08) inertia(); else snap();
-  };
-  rail.addEventListener('pointerup', end);
-  rail.addEventListener('pointercancel', end);
-  rail.addEventListener('pointerleave', () => { if (down) end(); });
-  rail.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+
+  measure();
+  x = posOf(0); paint();
+  let rt = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { const i = nearest(x); measure(); x = posOf(i); paint(); }, 160);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const i = nearest(x); measure(); x = posOf(i); paint(); });
 }
+
 /* scroll: header, progress, hero, pin */
 let ticking = false, heroArt = null, pinImg = null, overEl = null;
 function onScroll() {
