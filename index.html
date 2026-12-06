@@ -651,6 +651,10 @@ body[data-route="product"] .fab,body[data-route="checkout"] .fab,body[data-route
   .cookie-band h2{font-size:1.45rem}
 }
 @media (prefers-reduced-motion:reduce){.tag{animation:none}.cookie-art canvas{display:none}.cookie-art{display:none}}
+
+/* شوكولاتة بتنزل من فوق الصفحة: طبقة خلف المحتوى */
+#pour{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#cookie{position:relative;z-index:31}
 </style>
 </head>
 <body>
@@ -1116,7 +1120,7 @@ function renderHome() {
   <section class="cookie-band" id="cookie"><div class="container">
     <div class="cookie-copy">
       <span class="eyebrow onDark">Behind the scenes</span>
-      <h2>شوكولاتة بتنسكب<br>على الكوكيز</h2>
+      <h2>شوكولاتة بتنسكب<br>على الدوناتة</h2>
       <p>شوكولاتة سخنة بتنزل على الوش، بتسيح على الجناب، وبتغرق القطعة كلها. ده اللي بيحصل قبل ما البوكس يوصلك.</p>
       <div class="cookie-chips"><span class="chip"><i></i>طازجة يوميًا</span><span class="chip l"><i></i>مكونات فاخرة</span></div>
     </div>
@@ -2215,7 +2219,7 @@ function buildFly(THREE) {
 
     if ((n++ & 7) === 0) {
       const mid = vh * .5;
-      const heroOn = heroSec ? heroSec.getBoundingClientRect().bottom > mid : false;
+      const heroOn = heroSec ? heroSec.getBoundingClientRect().bottom > vh * .18 : false;
       const wanted = heroOn ? '1' : '0';
       if (wrap.style.opacity !== wanted) { wrap.style.opacity = wanted; flyOn = heroOn; }
       const pinOn = pinSec ? (pinSec.getBoundingClientRect().top < mid && pinSec.getBoundingClientRect().bottom > mid) : false;
@@ -2301,10 +2305,12 @@ function buildCookie(THREE) {
   const warm = new THREE.PointLight(0xF6C98A, 12, 14, 2); warm.position.set(2.2, 1.4, 3); scene.add(warm);
 
   const g = new THREE.Group(); scene.add(g);
-  g.add(new THREE.Mesh(
-    new THREE.CylinderGeometry(1.02, .94, .28, 72, 1),
-    new THREE.MeshStandardMaterial({ color: 0xB47C46, roughness: .98, metalness: 0 })
-  ));
+  const dough = new THREE.Mesh(
+    new THREE.TorusGeometry(.78, .3, 32, 96),
+    new THREE.MeshStandardMaterial({ color: 0xC08B4E, roughness: .93, metalness: 0 })
+  );
+  dough.rotation.x = -Math.PI / 2;
+  g.add(dough);
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   const crumb = new THREE.InstancedMesh(new THREE.SphereGeometry(.05, 8, 6),
@@ -2327,22 +2333,28 @@ function buildCookie(THREE) {
   }
   g.add(chips);
 
-  // الشوكولاتة السايحة
-  const sh = new THREE.Shape(); const N = 120;
-  for (let i = 0; i <= N; i++) {
-    const a = (i / N) * Math.PI * 2;
-    const r = 1.0 * (1 + .05 * Math.sin(a * 6) + .03 * Math.sin(a * 11 + 1.1));
-    const x = Math.cos(a) * r, y = Math.sin(a) * r;
-    if (i === 0) sh.moveTo(x, y); else sh.lineTo(x, y);
+  // الشوكولاتة السايحة على وش الدوناتة
+  const chocGeo = new THREE.RingGeometry(.44, 1.07, 150, 1);
+  {
+    const cp = chocGeo.attributes.position, vv = new THREE.Vector3();
+    for (let i = 0; i < cp.count; i++) {
+      vv.fromBufferAttribute(cp, i);
+      const a = Math.atan2(vv.y, vv.x), r = Math.hypot(vv.x, vv.y);
+      if (r > .8) {
+        const k2 = 1 + .05 * Math.sin(a * 6) + .03 * Math.sin(a * 11 + 1.1);
+        cp.setXY(i, Math.cos(a) * r * k2, Math.sin(a) * r * k2);
+      }
+    }
+    chocGeo.computeVertexNormals();
   }
   const chocMat = new THREE.MeshPhysicalMaterial({ color: 0x331509, roughness: .11, metalness: .05, clearcoat: 1, clearcoatRoughness: .07, transparent: true, opacity: 0, side: THREE.DoubleSide });
-  const choc = new THREE.Mesh(new THREE.ShapeGeometry(sh, 20), chocMat);
-  choc.rotation.x = -Math.PI / 2; choc.position.y = .156;
+  const choc = new THREE.Mesh(chocGeo, chocMat);
+  choc.rotation.x = -Math.PI / 2; choc.position.y = .302;
   g.add(choc);
 
   const ribbonMat = new THREE.MeshPhysicalMaterial({ color: 0x3B1B10, roughness: .14, metalness: .05, clearcoat: 1, clearcoatRoughness: .06, transparent: true, opacity: 0, side: THREE.DoubleSide });
   const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(.24, .09, 1.4, 24, 1, true), ribbonMat);
-  ribbon.position.set(.12, 1.02, 0); ribbon.visible = false; g.add(ribbon);
+  ribbon.position.set(.5, 1.05, .3); ribbon.visible = false; g.add(ribbon);
 
   const drips = [];
   for (let i = 0; i < 9; i++) {
@@ -2373,14 +2385,14 @@ function buildCookie(THREE) {
     const el = host(); if (!el) return;
     const r = el.getBoundingClientRect();
     const target = Math.max(0, Math.min(1, (innerHeight * .94 - r.top) / (innerHeight * .92)));
-    p += (target - p) * .08;
+    p += (target - p) * .3;
     ry += dt * .00022;
     g.rotation.y = ry;
     g.rotation.z = Math.sin(t * .0006) * .04;
     g.position.y = Math.sin(t * .0008) * .03;
     const k = .06 + .94 * Math.min(1, Math.max(0, (p - .12) / .72));
     choc.scale.setScalar(k);
-    chocMat.opacity = Math.min(1, Math.max(0, (p - .06) * 5));
+    chocMat.opacity = Math.min(1, Math.max(0, (p - .02) * 4));
     const rp = Math.max(0, Math.min(1, (p - .02) / .3));
     ribbon.visible = rp > 0 && rp < 1;
     ribbonMat.opacity = ribbon.visible ? Math.min(.9, rp * 3) * (1 - Math.max(0, (rp - .7) / .3)) : 0;
@@ -2389,8 +2401,8 @@ function buildCookie(THREE) {
       const d = drips[i], ds = Math.max(0, Math.min(1, (p - d.userData.st) / .3));
       if (ds <= 0 || ds >= 1) { d.visible = false; continue; }
       d.visible = true;
-      const rr = 1.0 + .02;
-      d.position.set(Math.cos(d.userData.a) * rr, .13 - ds * .42, Math.sin(d.userData.a) * rr);
+      const rr = 1.05;
+      d.position.set(Math.cos(d.userData.a) * rr, .3 - ds * .55, Math.sin(d.userData.a) * rr);
       const s2 = 1 - ds * .35;
       d.scale.set(s2, s2 * 1.7, s2);
     }
@@ -2493,6 +2505,65 @@ initPre();
 onScroll();
 })();
 
+</script>
+<canvas id="pour" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var cv=document.getElementById('pour'); if(!cv||!cv.getContext) return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){cv.style.display='none';return;}
+  var ctx=cv.getContext('2d'),W=0,H=0,drops=[],sheet=null,last=0,armed=false;
+  function size(){W=innerWidth;H=innerHeight;cv.width=W;cv.height=H;}
+  size(); addEventListener('resize',size,{passive:true});
+  function edgeX(){return Math.random()<.5?Math.random()*W*.13:W-Math.random()*W*.13;}
+  function mk(x,y,v,len,w){return {x:x,y:y,v:v,len:len,w:w,ph:Math.random()*6.28,sw:6+Math.random()*14,a:.5+Math.random()*.4,b:0};}
+  for(var i=0;i<22;i++) drops.push(mk(edgeX(),Math.random()*H,26+Math.random()*54,26+Math.random()*70,2+Math.random()*4));
+  function drawDrop(d){
+    var g=ctx.createLinearGradient(d.x,d.y-d.len,d.x,d.y);
+    g.addColorStop(0,'rgba(58,22,8,0)');
+    g.addColorStop(.55,'rgba(74,29,11,'+(d.a*.85).toFixed(3)+')');
+    g.addColorStop(1,'rgba(46,17,6,'+d.a.toFixed(3)+')');
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.moveTo(d.x-d.w*.5,d.y-d.len);
+    ctx.quadraticCurveTo(d.x-d.w*.5,d.y,d.x,d.y+d.w*.55);
+    ctx.quadraticCurveTo(d.x+d.w*.5,d.y,d.x+d.w*.5,d.y-d.len);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(104,44,18,'+(d.a*.95).toFixed(3)+')';
+    ctx.beginPath(); ctx.arc(d.x,d.y+d.w*.6,d.w*.5,0,6.283); ctx.fill();
+  }
+  function fireBurst(){
+    sheet={t:0,dur:1500,h:Math.min(H*.42,320)};
+    for(var i=0;i<70;i++){var d=mk(Math.random()*W,-Math.random()*H*.6,260+Math.random()*420,30+Math.random()*90,2+Math.random()*5);d.a=.45+Math.random()*.45;d.b=1;drops.push(d);}
+    setTimeout(function(){drops=drops.filter(function(d){return !d.b;});},4200);
+  }
+  function step(ts){
+    requestAnimationFrame(step);
+    if(document.hidden) return;
+    var dt=last?Math.min(48,ts-last):16; last=ts;
+    ctx.clearRect(0,0,W,H);
+    if(!armed){var p=document.getElementById('pre'); if(p&&p.classList.contains('gone')){armed=true;fireBurst();}}
+    for(var i=0;i<drops.length;i++){
+      var d=drops[i]; d.y+=d.v*dt*.001; d.x+=Math.sin(ts*.001+d.ph)*d.sw*dt*.0012;
+      if(d.y-d.len>H){ if(d.b){drops.splice(i,1);i--;continue;} d.y=-d.len*Math.random(); d.x=edgeX(); d.v=26+Math.random()*54; }
+      drawDrop(d);
+    }
+    if(sheet){
+      sheet.t+=dt; var k=sheet.t/sheet.dur;
+      if(k>=1) sheet=null;
+      else{
+        var y=sheet.h*Math.min(1,k*1.25), a=Math.min(1,k*4)*(1-Math.max(0,(k-.55)/.45));
+        ctx.beginPath(); ctx.moveTo(0,-2);
+        for(var x=0;x<=W;x+=14) ctx.lineTo(x,y+Math.sin(x*.03+sheet.t*.004)*16+Math.sin(x*.011-sheet.t*.003)*10);
+        ctx.lineTo(W,-2); ctx.closePath();
+        var gg=ctx.createLinearGradient(0,0,0,y);
+        gg.addColorStop(0,'rgba(58,22,8,'+(a*.95).toFixed(3)+')');
+        gg.addColorStop(1,'rgba(74,29,11,'+(a*.3).toFixed(3)+')');
+        ctx.fillStyle=gg; ctx.fill();
+      }
+    }
+  }
+  requestAnimationFrame(step);
+})();
 </script>
 </body>
 </html>
